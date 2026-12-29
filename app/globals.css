@@ -1,0 +1,57 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --doc-border: #111827;
+}
+
+html,
+body {
+  font-family: "Malgun Gothic", "맑은 고딕", -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+}
+
+/* 문서(미리보기/PDF) 전용 레이아웃 - html2canvas가 <table>의 행 높이/세로정렬을
+   제대로 캡처하지 못하는 경우가 있어, 실제 표가 아닌 div+flex로 구현합니다. */
+.doc-grid {
+  border: 1px solid var(--doc-border);
+  width: 100%;
+}
+
+.doc-row {
+  display: flex;
+  border-top: 1px solid var(--doc-border);
+}
+
+.doc-row:first-child {
+  border-top: none;
+}
+
+.doc-cell {
+  display: flex;
+  align-items: center;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  border-left: 1px solid var(--doc-border);
+}
+
+.doc-cell:first-child {
+  border-left: none;
+}
+
+.doc-label {
+  background: #f3f4f6;
+  font-weight: 700;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  flex: 0 0 92px;
+}
+
+/* 모바일에서 794px 고정폭 문서를 가로 스크롤로 볼 수 있게 */
+.doc-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
