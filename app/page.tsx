@@ -36,6 +36,18 @@ export default function HomePage() {
     photos: photos.map((p) => p.src)
   };
 
+  async function estimateFormDataSize(fd: FormData): Promise<number> {
+    let total = 0;
+    for (const value of fd.values()) {
+      if (value instanceof Blob) {
+        total += value.size;
+      } else {
+        total += new TextEncoder().encode(String(value)).length;
+      }
+    }
+    return total;
+  }
+
   async function buildFormData(overwrite: boolean, existingId?: string) {
     const fd = new FormData();
     fd.append("storeName", storeName.trim());
@@ -88,6 +100,19 @@ export default function HomePage() {
     setSaving(true);
     try {
       const fd = await buildFormData(overwrite, existingId);
+
+      // 서버(Vercel) 업로드 용량 제한(약 4.5MB)을 넘으면 미리 안내합니다.
+      const sizeBytes = await estimateFormDataSize(fd);
+      const SAFE_LIMIT = 4 * 1024 * 1024;
+      if (sizeBytes > SAFE_LIMIT) {
+        setMessage({
+          type: "err",
+          text: `첨부 용량이 너무 큽니다 (약 ${(sizeBytes / 1024 / 1024).toFixed(1)}MB). 사진 수를 줄이거나 더 작은 사진으로 다시 첨부해주세요.`
+        });
+        setSaving(false);
+        return;
+      }
+
       const res = await fetch("/api/logs", { method: "POST", body: fd });
       const data = await res.json();
 

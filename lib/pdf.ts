@@ -23,7 +23,8 @@ async function buildPdf(node: HTMLElement) {
     scrollY: 0
   });
 
-  const imgData = canvas.toDataURL("image/png");
+  // PNG는 용량이 커서(서버 업로드 용량 제한에 걸리기 쉬움) JPEG로 압축합니다.
+  const imgData = canvas.toDataURL("image/jpeg", 0.85);
   const pdf = new jsPDF({ unit: "pt", format: "a4" });
   const pageWidth = pdf.internal.pageSize.getWidth();
   const pageHeight = pdf.internal.pageSize.getHeight();
@@ -41,7 +42,7 @@ async function buildPdf(node: HTMLElement) {
   for (let i = 0; i < totalPages; i++) {
     if (i > 0) pdf.addPage();
     const y = margin - i * usableHeight;
-    pdf.addImage(imgData, "PNG", margin, y, imgWidth, imgHeight);
+    pdf.addImage(imgData, "JPEG", margin, y, imgWidth, imgHeight);
   }
 
   return pdf;
