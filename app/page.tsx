@@ -183,8 +183,8 @@ export default function HomePage() {
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="min-w-0">
             <label className={labelCls}>교육일자</label>
             <input
               type="date"
@@ -193,7 +193,7 @@ export default function HomePage() {
               onChange={(e) => setEduDate(e.target.value)}
             />
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelCls}>교육시간 (2시간 고정)</label>
             <select
               className={inputCls}
@@ -209,8 +209,8 @@ export default function HomePage() {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          <div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="min-w-0">
             <label className={labelCls}>참석인원</label>
             <select
               className={inputCls}
@@ -222,7 +222,7 @@ export default function HomePage() {
               <option value={3}>3명</option>
             </select>
           </div>
-          <div>
+          <div className="min-w-0">
             <label className={labelCls}>교육강사 (점장 성함)</label>
             <input
               className={inputCls}
