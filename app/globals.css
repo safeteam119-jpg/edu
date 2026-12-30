@@ -49,9 +49,3 @@ body {
   white-space: nowrap;
   flex: 0 0 92px;
 }
-
-/* 모바일에서 794px 고정폭 문서를 가로 스크롤로 볼 수 있게 */
-.doc-scroll {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}

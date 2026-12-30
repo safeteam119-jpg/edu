@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { TIME_SLOTS } from "@/lib/time";
 import SignaturePad from "@/components/SignaturePad";
 import PhotoUploader, { PhotoItem } from "@/components/PhotoUploader";
 import EduLogDocument from "@/components/EduLogDocument";
 import { exportNodeToPdf, nodeToPdfFile } from "@/lib/pdf";
+import { useDocScale } from "@/lib/useDocScale";
 
 export default function HomePage() {
   const today = new Date().toISOString().slice(0, 10);
@@ -24,7 +25,7 @@ export default function HomePage() {
     null
   );
 
-  const previewRef = useRef<HTMLDivElement>(null);
+  const { outerRef, innerRef: previewRef, scale, naturalHeight } = useDocScale(794);
 
   const docData = {
     storeName,
@@ -159,7 +160,7 @@ export default function HomePage() {
   return (
     <div className="grid lg:grid-cols-2 gap-6">
       {/* 입력 폼 */}
-      <section className="bg-white rounded-xl shadow-sm border p-4 sm:p-6 space-y-5">
+      <section className="min-w-0 bg-white rounded-xl shadow-sm border p-4 sm:p-6 space-y-5">
         <div>
           <h2 className="text-lg font-bold mb-1">교육일지 작성</h2>
           <p className="text-xs text-gray-500">
@@ -282,14 +283,31 @@ export default function HomePage() {
       </section>
 
       {/* 미리보기 */}
-      <section className="bg-white rounded-xl shadow-sm border p-3 sm:p-4">
-        <h2 className="text-sm font-bold text-gray-600 mb-2 px-1">
-          문서 미리보기 (모바일은 좌우로 스크롤하세요)
-        </h2>
-        <div className="doc-scroll border rounded-md bg-gray-50 p-3">
-          {/* 문서 실제 폭(794px)으로 고정하고 margin:auto로 가운데 정렬합니다.
-              flex/grid에 의존하지 않아야 PDF 캡처 시 주변 여백이 섞이지 않습니다. */}
-          <div ref={previewRef} style={{ width: 794 }} className="mx-auto">
+      <section className="min-w-0 bg-white rounded-xl shadow-sm border p-3 sm:p-4">
+        <h2 className="text-sm font-bold text-gray-600 mb-2 px-1">문서 미리보기</h2>
+        <div
+          ref={outerRef}
+          className="border rounded-md bg-gray-50 p-3"
+          style={{
+            width: "100%",
+            minWidth: 0,
+            maxWidth: 794,
+            margin: "0 auto",
+            overflow: "hidden",
+            height: naturalHeight ? naturalHeight * scale + 24 : undefined
+          }}
+        >
+          {/* 문서는 항상 794px 고정 해상도로 그려지고, 화면에서만 CSS transform으로
+              축소해서 보여줍니다. 모바일에서도 좌우로 밀리지 않고 한 화면에 들어오며,
+              PDF로 뽑을 때는 원본 해상도 그대로 사용됩니다. */}
+          <div
+            ref={previewRef}
+            style={{
+              width: 794,
+              transform: `scale(${scale})`,
+              transformOrigin: "top left"
+            }}
+          >
             <EduLogDocument data={docData} />
           </div>
         </div>

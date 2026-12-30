@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { exportNodeToPdf } from "@/lib/pdf";
+import { useDocScale } from "@/lib/useDocScale";
 
 export default function PdfExportWrapper({
   filename,
@@ -10,14 +11,14 @@ export default function PdfExportWrapper({
   filename: string;
   children: React.ReactNode;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
+  const { outerRef, innerRef, scale, naturalHeight } = useDocScale(794);
   const [loading, setLoading] = useState(false);
 
   const handleDownload = async () => {
-    if (!ref.current) return;
+    if (!innerRef.current) return;
     setLoading(true);
     try {
-      await exportNodeToPdf(ref.current, filename);
+      await exportNodeToPdf(innerRef.current, filename);
     } finally {
       setLoading(false);
     }
@@ -35,10 +36,24 @@ export default function PdfExportWrapper({
           {loading ? "PDF 생성 중..." : "PDF 다운로드"}
         </button>
       </div>
-      <div className="doc-scroll border rounded-md bg-gray-50 p-3">
-        {/* 문서 실제 폭(794px)으로 고정하고 margin:auto로 가운데 정렬합니다.
-            flex/grid에 의존하지 않아야 PDF 캡처 시 주변 여백이 섞이지 않습니다. */}
-        <div ref={ref} style={{ width: 794 }} className="mx-auto">
+      <div
+        ref={outerRef}
+        className="border rounded-md bg-gray-50 p-3"
+        style={{
+          width: "100%",
+          maxWidth: 794,
+          margin: "0 auto",
+          overflow: "hidden",
+          height: naturalHeight ? naturalHeight * scale + 24 : undefined
+        }}
+      >
+        {/* 문서는 항상 794px 고정 해상도로 그려지고, 화면에서만 CSS transform으로
+            축소해서 보여줍니다. 모바일에서도 좌우로 밀리지 않고 한 화면에 들어오며,
+            PDF로 뽑을 때는 원본 해상도 그대로 사용됩니다. */}
+        <div
+          ref={innerRef}
+          style={{ width: 794, transform: `scale(${scale})`, transformOrigin: "top left" }}
+        >
           {children}
         </div>
       </div>

@@ -4,10 +4,11 @@ async function buildPdf(node: HTMLElement) {
   const { default: html2canvas } = await import("html2canvas");
   const { jsPDF } = await import("jspdf");
 
-  // flex/grid 등 주변 레이아웃의 영향을 받지 않도록, 캡처 직전에 노드 자신의
-  // 실제 렌더링 크기를 직접 측정해서 html2canvas에 명시적으로 지정합니다.
-  const width = Math.ceil(node.getBoundingClientRect().width);
-  const height = Math.ceil(node.getBoundingClientRect().height);
+  // offsetWidth/offsetHeight는 CSS transform(모바일 화면 축소 표시용)의 영향을
+  // 받지 않는 "실제 레이아웃 크기"라서, 화면에서 작게 보이고 있어도 항상 원본
+  // 해상도로 PDF를 생성할 수 있습니다.
+  const width = node.offsetWidth;
+  const height = node.offsetHeight;
 
   const canvas = await html2canvas(node, {
     scale: 2,
